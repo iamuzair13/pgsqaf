@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, BookOpen, UserCircle, Settings, Menu } from "lucide-react";
+import { LayoutDashboard, BookOpen, UserCircle, Settings, Menu, ClipboardCheck } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { Sidebar } from "./Sidebar";
 import { cn } from "@/lib/utils";
@@ -13,11 +13,12 @@ const adminMobileNav = [
   { label: "Dashboard",    href: "/",           icon: LayoutDashboard },
   { label: "Frameworks",   href: "/frameworks",  icon: BookOpen },
   { label: "Applications", href: "/profile",     icon: UserCircle },
-  { label: "Settings",     href: "/settings",    icon: Settings },
+  { label: "Setup",        href: "/setup",       icon: Settings },
 ];
 
-const facultyMobileNav = [
+const memberMobileNav = [
   { label: "Applications", href: "/profile", icon: UserCircle },
+  { label: "Reviews", href: "/reviews", icon: ClipboardCheck },
 ];
 
 export function MainLayout({ children }: { children: React.ReactNode }) {
@@ -25,11 +26,12 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const pathname = usePathname();
   const { data: session, status } = useSession();
-  const isFaculty = (session?.user as { role?: string } | undefined)?.role === "FACULTY";
-  const mobileNav = status === "loading" ? [] : isFaculty ? facultyMobileNav : adminMobileNav;
+  const role = (session?.user as { role?: string } | undefined)?.role;
+  const isAdmin = role === "SUPER_ADMIN";
+  const mobileNav = status === "loading" ? [] : isAdmin ? adminMobileNav : memberMobileNav;
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
+    <div className="flex h-screen bg-paper overflow-hidden">
       <Sidebar
         open={sidebarOpen}
         onToggle={() => setSidebarOpen((v) => !v)}
@@ -54,7 +56,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       {/* Mobile bottom nav */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-background border-t border-border flex items-center justify-around px-2"
+        className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-background border-t border-ledger flex items-center justify-around px-2"
       >
         {mobileNav.map(({ label, href, icon: Icon }) => {
           const active = pathname === href || (href !== "/" && pathname.startsWith(href));

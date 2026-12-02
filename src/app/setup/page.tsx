@@ -11,10 +11,11 @@ export default function SetupPage() {
     <MainLayout>
       <div className="space-y-6">
         {/* Page header */}
-        <div>
-          <h1 className="text-xl font-semibold text-foreground">System Setup</h1>
+        <div className="border-b border-ledger pb-5">
+          <p className="text-xs text-muted-foreground">The office directory</p>
+          <h1 className="register-title mt-1 text-3xl leading-tight">System setup</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Manage admin users and organization structure
+            Manage users, review roles, and organization structure
           </p>
         </div>
 
@@ -33,11 +34,11 @@ export default function SetupPage() {
 
           {/* Users tab */}
           <TabsContent value="users" className="mt-4">
-            <div className="rounded-xl border border-border/60 bg-card p-5 space-y-4">
+            <div className="rounded-xl border border-ledger/60 bg-card p-5 space-y-4">
               <div>
-                <h2 className="text-base font-semibold text-foreground">Admin Users</h2>
+                <h2 className="text-base font-semibold text-foreground">Users &amp; Review Roles</h2>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Users with administrative access to the PGSQAF system
+                  Head PGSR, HODs, faculty deans, and faculty — role determines review desk
                 </p>
               </div>
               <UserManagement />
@@ -46,16 +47,17 @@ export default function SetupPage() {
 
           {/* Organization tab */}
           <TabsContent value="organization" className="mt-4">
-            <div className="rounded-xl border border-border/60 bg-card p-5 space-y-4">
+            <div className="rounded-xl border border-ledger/60 bg-card p-5 space-y-4">
               <div>
-                <h2 className="text-base font-semibold text-foreground">Organization Hierarchy</h2>
+                <h2 className="text-base font-semibold text-foreground">Organization</h2>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Manage faculties, departments, and postgraduate programs
+                  Faculties scope the dean desk; departments take submissions and HOD reviews
                 </p>
               </div>
               <OrganizationManagement />
             </div>
           </TabsContent>
+
         </Tabs>
       </div>
     </MainLayout>

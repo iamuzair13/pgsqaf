@@ -55,6 +55,20 @@ interface UserFormData {
   email: string
   password: string
   role: UserRole
+  faculty_id: number | null
+  department_id: number | null
+}
+
+interface NamedScope {
+  id: number
+  name: string
+}
+
+const ROLE_LABELS: Record<UserRole, { label: string; hint: string }> = {
+  SUPER_ADMIN: { label: "Head PGSR", hint: "Administers the system and reviews last" },
+  HOD: { label: "HOD", hint: "Reviews appraisals for one department" },
+  FACULTY_DEAN: { label: "Faculty Dean", hint: "Reviews appraisals for one faculty" },
+  FACULTY: { label: "Faculty", hint: "Submits appraisals — Google/SAP sign-in" },
 }
 
 /* ------------------------------------------------------------------ */
@@ -65,6 +79,20 @@ async function fetchUsers(): Promise<User[]> {
   const res = await fetch("/api/users", { cache: "no-store" })
   if (!res.ok) throw new Error("Failed to fetch users")
   return res.json()
+}
+
+async function fetchScopes(role: UserRole): Promise<NamedScope[]> {
+  if (role === "HOD") {
+    const res = await fetch("/api/departments", { cache: "no-store" })
+    if (!res.ok) throw new Error("Failed to fetch departments")
+    return res.json()
+  }
+  if (role === "FACULTY_DEAN") {
+    const res = await fetch("/api/faculties", { cache: "no-store" })
+    if (!res.ok) throw new Error("Failed to fetch faculties")
+    return res.json()
+  }
+  return []
 }
 
 async function createUser(data: UserFormData) {
@@ -106,18 +134,13 @@ async function deleteUser(id: number) {
 /* ------------------------------------------------------------------ */
 
 function RoleBadge({ role }: { role: UserRole }) {
-  if (role === "SUPER_ADMIN") {
-    return (
-      <Badge variant="default" className="gap-1">
-        <ShieldCheck size={11} />
-        Super Admin
-      </Badge>
-    )
-  }
+  const Icon = role === "SUPER_ADMIN" ? ShieldCheck : Shield
+  const variant =
+    role === "SUPER_ADMIN" ? "default" : role === "FACULTY" ? "outline" : "secondary"
   return (
-    <Badge variant="secondary" className="gap-1">
-      <Shield size={11} />
-      Admin
+    <Badge variant={variant} className="gap-1">
+      <Icon size={11} />
+      {ROLE_LABELS[role]?.label ?? role}
     </Badge>
   )
 }
@@ -138,32 +161,55 @@ function UserFormDialog({ open, onOpenChange, user, onSaved }: UserFormDialogPro
   const [name, setName] = React.useState("")
   const [email, setEmail] = React.useState("")
   const [password, setPassword] = React.useState("")
-  const [role, setRole] = React.useState<UserRole>("ADMIN")
+  const [role, setRole] = React.useState<UserRole>("FACULTY")
+  const [facultyId, setFacultyId] = React.useState<number | null>(null)
+  const [departmentId, setDepartmentId] = React.useState<number | null>(null)
+  const [scopes, setScopes] = React.useState<NamedScope[]>([])
   const [saving, setSaving] = React.useState(false)
   const [error, setError] = React.useState<string | null>(null)
+
+  const needsPassword = role !== "FACULTY"
 
   React.useEffect(() => {
     if (open) {
       setName(user?.name ?? "")
       setEmail(user?.email ?? "")
       setPassword("")
-      setRole(user?.role ?? "ADMIN")
+      setRole(user?.role ?? "FACULTY")
+      setFacultyId(user?.faculty_id ?? null)
+      setDepartmentId(user?.department_id ?? null)
       setError(null)
     }
   }, [open, user])
+
+  // Load the scope options for the selected role — HOD picks a
+  // department, Faculty Dean a faculty, other roles pick nothing.
+  React.useEffect(() => {
+    let live = true
+    fetchScopes(role)
+      .then((rows) => live && setScopes(rows))
+      .catch(() => live && setScopes([]))
+    return () => {
+      live = false
+    }
+  }, [role])
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setSaving(true)
     setError(null)
 
+    const scoped = {
+      faculty_id: role === "FACULTY_DEAN" ? facultyId : null,
+      department_id: role === "HOD" ? departmentId : null,
+    }
     try {
       if (isEdit) {
-        const payload: Record<string, unknown> = { name, email, role }
+        const payload: Record<string, unknown> = { name, email, role, ...scoped }
         if (password) payload.password = password
         await updateUser(user!.id, payload)
       } else {
-        await createUser({ name, email, password, role })
+        await createUser({ name, email, password, role, ...scoped })
       }
       onSaved()
       onOpenChange(false)
@@ -182,7 +228,7 @@ function UserFormDialog({ open, onOpenChange, user, onSaved }: UserFormDialogPro
           <DialogDescription>
             {isEdit
               ? "Update user details. Leave password blank to keep current."
-              : "Create a new admin user with system access."}
+              : "Create a user — reviewers need a password, faculty sign in with Google/SAP."}
           </DialogDescription>
         </DialogHeader>
 
@@ -213,58 +259,92 @@ function UserFormDialog({ open, onOpenChange, user, onSaved }: UserFormDialogPro
             />
           </div>
 
-          {/* Password */}
+          {/* Role — the desk this person occupies */}
+          <div className="space-y-1.5">
+            <Label>Role</Label>
+            <div className="grid grid-cols-2 gap-2">
+              {(Object.keys(ROLE_LABELS) as UserRole[]).map((r) => {
+                const meta = ROLE_LABELS[r]
+                const Icon = r === "SUPER_ADMIN" ? ShieldCheck : Shield
+                return (
+                  <button
+                    key={r}
+                    type="button"
+                    onClick={() => {
+                      setRole(r)
+                      setFacultyId(null)
+                      setDepartmentId(null)
+                    }}
+                    className={cn(
+                      "rounded-lg border px-3 py-2 text-sm font-medium transition-colors text-left",
+                      role === r
+                        ? "border-primary bg-primary/5 text-foreground"
+                        : "border-ledger text-muted-foreground hover:bg-muted"
+                    )}
+                  >
+                    <Icon size={14} className="inline mr-1.5" />
+                    {meta.label}
+                    <p className="text-xs text-muted-foreground mt-0.5 font-normal">
+                      {meta.hint}
+                    </p>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+
+          {/* Review scope — department for HOD, faculty for Faculty Dean */}
+          {(role === "HOD" || role === "FACULTY_DEAN") && (
+            <div className="space-y-1.5">
+              <Label htmlFor="user-scope">
+                {role === "HOD" ? "Department" : "Faculty"}
+              </Label>
+              <select
+                id="user-scope"
+                value={(role === "HOD" ? departmentId : facultyId) ?? ""}
+                onChange={(e) => {
+                  const v = e.target.value ? Number(e.target.value) : null
+                  if (role === "HOD") setDepartmentId(v)
+                  else setFacultyId(v)
+                }}
+                required
+                className="w-full rounded-lg border border-ledger bg-background px-3 py-2 text-sm"
+              >
+                <option value="" disabled>
+                  Select a {role === "HOD" ? "department" : "faculty"}…
+                </option>
+                {scopes.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          {/* Password — required for credential sign-in (non-FACULTY) */}
           <div className="space-y-1.5">
             <Label htmlFor="user-password">
-              {isEdit ? "New Password (optional)" : "Password"}
+              {isEdit
+                ? "New Password (optional)"
+                : needsPassword
+                  ? "Password"
+                  : "Password (optional — Google/SAP sign-in)"}
             </Label>
             <Input
               id="user-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder={isEdit ? "Leave blank to keep current" : "Min 6 characters"}
-              required={!isEdit}
+              placeholder={
+                isEdit
+                  ? "Leave blank to keep current"
+                  : needsPassword
+                    ? "Min 6 characters"
+                    : "Leave blank for SSO-only"
+              }
+              required={!isEdit && needsPassword}
             />
-          </div>
-
-          {/* Role */}
-          <div className="space-y-1.5">
-            <Label>Role</Label>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setRole("ADMIN")}
-                className={cn(
-                  "flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors text-left",
-                  role === "ADMIN"
-                    ? "border-primary bg-primary/5 text-foreground"
-                    : "border-border text-muted-foreground hover:bg-muted"
-                )}
-              >
-                <Shield size={14} className="inline mr-1.5" />
-                Admin
-                <p className="text-xs text-muted-foreground mt-0.5 font-normal">
-                  Can approve applications
-                </p>
-              </button>
-              <button
-                type="button"
-                onClick={() => setRole("SUPER_ADMIN")}
-                className={cn(
-                  "flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition-colors text-left",
-                  role === "SUPER_ADMIN"
-                    ? "border-primary bg-primary/5 text-foreground"
-                    : "border-border text-muted-foreground hover:bg-muted"
-                )}
-              >
-                <ShieldCheck size={14} className="inline mr-1.5" />
-                Super Admin
-                <p className="text-xs text-muted-foreground mt-0.5 font-normal">
-                  Full system access
-                </p>
-              </button>
-            </div>
           </div>
 
           {error && (

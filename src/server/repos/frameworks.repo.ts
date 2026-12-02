@@ -112,7 +112,7 @@ export async function getCriteriaBundle(frameworkId: number, criteriaId: number)
 
   const [indicators, rubrics, quantification, evidence] = await Promise.all([
     query(
-      `SELECT i.id, i.criteria_id, i.question, i.weight, i.require_attachment, i.display_order
+      `SELECT i.id, i.criteria_id, i.question, i.weight, i.require_attachment, i.response_type, i.display_order
        FROM indicators i
        WHERE i.criteria_id = $1
        ORDER BY i.display_order ASC`,
@@ -248,9 +248,9 @@ export async function insertIndicator(
   displayOrder: number
 ) {
   await db.query(
-    `INSERT INTO indicators (criteria_id, question, weight, require_attachment, display_order)
-     VALUES ($1, $2, $3, $4, $5)`,
-    [criteriaId, ind.question, isNaN(ind.weight) ? 0 : ind.weight, ind.requireAttachment, displayOrder]
+    `INSERT INTO indicators (criteria_id, question, weight, require_attachment, response_type, display_order)
+     VALUES ($1, $2, $3, $4, $5, $6)`,
+    [criteriaId, ind.question, isNaN(ind.weight) ? 0 : ind.weight, ind.requireAttachment, ind.responseType ?? "TEXT", displayOrder]
   )
 }
 

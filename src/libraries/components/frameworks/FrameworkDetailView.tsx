@@ -77,9 +77,9 @@ export function FrameworkDetailView({ id }: FrameworkDetailViewProps) {
           Frameworks
         </Button>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-3 border-b border-ledger pb-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <h1 className="text-xl font-semibold text-foreground">{fw.title}</h1>
+            <h1 className="register-title text-3xl leading-tight">{fw.title}</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {fw.created_by_name ?? "Unknown"}
               <span aria-hidden="true"> · </span>
@@ -91,11 +91,11 @@ export function FrameworkDetailView({ id }: FrameworkDetailViewProps) {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-            <span className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-1 text-xs text-muted-foreground">
-              <span className="mr-1 font-medium text-foreground tabular-nums">{fw.criteria_count ?? 0}</span>
+            <span className="inline-flex items-center rounded-md border border-ledger bg-paper px-2 py-1 text-xs text-muted-foreground">
+              <span className="mr-1 font-medium text-ink tabular-nums">{fw.criteria_count ?? 0}</span>
               criteria
             </span>
-            <span className="inline-flex items-center rounded-md border border-border bg-muted/40 px-2 py-1 text-xs text-muted-foreground">
+            <span className="inline-flex items-center rounded-md border border-ledger bg-paper px-2 py-1 text-xs text-muted-foreground">
               v{fw.version}
             </span>
             <FrameworkStatusBadge status={fw.status} />
@@ -109,8 +109,8 @@ export function FrameworkDetailView({ id }: FrameworkDetailViewProps) {
 
       {/* Description */}
       {fw.description && (
-        <div className="rounded-lg border border-border bg-muted/20 px-4 py-3">
-          <p className="text-sm leading-6 text-muted-foreground">{fw.description}</p>
+        <div className="border-b border-ledger pb-4">
+          <p className="max-w-2xl text-sm leading-6 text-muted-foreground">{fw.description}</p>
         </div>
       )}
 

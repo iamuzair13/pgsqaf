@@ -7,6 +7,7 @@ export const indicatorInputSchema = z.object({
   question: z.string().min(1, "Indicator question is required"),
   weight: numeric.default(0),
   requireAttachment: z.boolean().default(false),
+  responseType: z.enum(["YES_NO", "NUMERIC", "TEXT"]).default("TEXT"),
 })
 
 export const rubricInputSchema = z.object({

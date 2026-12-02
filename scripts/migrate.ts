@@ -6,6 +6,12 @@
  *
  * Requires DATABASE_URL in .env.local. Each file runs inside a transaction
  * and is recorded in the schema_migrations table, so re-runs are safe.
+ *
+ * A file whose FIRST LINE is `-- no-transaction` runs without a wrapping
+ * transaction. Needed for statements that cannot run inside a transaction
+ * block on older Postgres (e.g. ALTER TYPE … ADD VALUE before PG 12). Keep
+ * such files idempotent — a mid-file failure leaves earlier statements
+ * applied, so every statement must be safe to re-run.
  */
 import { config } from "dotenv"
 import { resolve } from "path"
@@ -49,15 +55,21 @@ async function main() {
       }
 
       const sql = await readFile(resolve(MIGRATIONS_DIR, file), "utf8")
+      const noTransaction = sql.startsWith("-- no-transaction")
       const client = await pool.connect()
       try {
-        await client.query("BEGIN")
-        await client.query(sql)
-        await client.query("INSERT INTO schema_migrations (name) VALUES ($1)", [file])
-        await client.query("COMMIT")
+        if (noTransaction) {
+          await client.query(sql)
+          await client.query("INSERT INTO schema_migrations (name) VALUES ($1)", [file])
+        } else {
+          await client.query("BEGIN")
+          await client.query(sql)
+          await client.query("INSERT INTO schema_migrations (name) VALUES ($1)", [file])
+          await client.query("COMMIT")
+        }
         console.log(`✓ ${file}`)
       } catch (err) {
-        await client.query("ROLLBACK")
+        if (!noTransaction) await client.query("ROLLBACK")
         console.error(`✗ ${file} failed:`)
         throw err
       } finally {

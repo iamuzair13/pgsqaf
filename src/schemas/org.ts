@@ -11,7 +11,7 @@ export const updateFacultySchema = createFacultySchema.partial().extend({
 })
 
 export const createDepartmentSchema = z.object({
-  faculty_id: z.coerce.number().int().positive(),
+  faculty_id: z.coerce.number().int().positive().optional(),
   name: z.string().min(1, "Name is required"),
   code: z.string().min(1, "Code is required"),
   head: z.string().optional(),

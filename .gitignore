@@ -32,3 +32,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# devin local config (contains API keys)
+.devin/*.local.json
+
+# session artifacts (screenshots, tool logs)
+/*.png
+/*.log
+/.playwright-mcp/
+config.bat

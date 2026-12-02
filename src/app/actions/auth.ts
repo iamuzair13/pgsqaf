@@ -33,7 +33,7 @@ export async function facultyTestSignInAction(email: string) {
     if (err instanceof AuthError) {
       switch (err.type) {
         case "CredentialsSignin":
-          return { error: "Employee record not found. Please use your official University email." }
+          return { error: "This account isn't allowed to sign in — it may be deactivated." }
         default:
           return { error: "Something went wrong. Please try again." }
       }

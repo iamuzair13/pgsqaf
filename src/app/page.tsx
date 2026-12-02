@@ -1,8 +1,9 @@
-import { DashboardStats } from "@/libraries/components/dashboard/DashboardStats";
-import { AppraisalList } from "@/libraries/components/appraisals/AppraisalList";
+import { DocketDashboard } from "@/libraries/components/dashboard/DocketDashboard";
 import { MainLayout } from "@/libraries/components/layout/MainLayout";
-import { PageHeader, SectionSpacing, SectionHeader } from "@/libraries/components/layout/PageHeader";
 import { query } from "@/lib/db";
+import { getDocket } from "@/server/analytics/docket";
+
+export const dynamic = "force-dynamic";
 
 async function getOrgCounts() {
   try {
@@ -24,51 +25,46 @@ async function getOrgCounts() {
 }
 
 export default async function HomePage() {
-  const counts = await getOrgCounts();
+  const [counts, docket] = await Promise.all([getOrgCounts(), getDocket()]);
+  const today = new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  const org: [string, number][] = [
+    ["Users", counts.admins],
+    ["Faculties", counts.faculties],
+    ["Departments", counts.departments],
+    ["Programs", counts.programs],
+  ];
 
   return (
     <MainLayout>
-      <div className="mx-auto max-w-[1440px]">
-        <SectionSpacing className="gap-4">
-          <PageHeader
-            label="Quality assurance workspace"
-            title="Dashboard overview"
-            actions={
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
-                  <span className="text-sm font-semibold tabular-nums text-foreground">{counts.admins}</span>
-                  Admins
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
-                  <span className="text-sm font-semibold tabular-nums text-foreground">{counts.faculties}</span>
-                  Faculties
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
-                  <span className="text-sm font-semibold tabular-nums text-foreground">{counts.departments}</span>
-                  Departments
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-lg border border-border/70 bg-card px-2.5 py-1.5 text-xs font-medium text-muted-foreground">
-                  <span className="text-sm font-semibold tabular-nums text-foreground">{counts.programs}</span>
-                  Programs
-                </span>
-                <span className="mx-1 hidden h-5 w-px bg-border/70 sm:inline-block" />
-               
+      <div className="mx-auto max-w-[1200px] space-y-5">
+        <header className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              Dashboard
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Postgraduate appraisal pipeline — {today}
+            </p>
+          </div>
+          <dl className="flex items-center gap-5 text-right">
+            {org.map(([label, value]) => (
+              <div key={label} className="text-right">
+                <dd className="text-base font-semibold leading-none tabular-nums text-foreground">
+                  {value}
+                </dd>
+                <dt className="mt-0.5 text-[0.6875rem] text-muted-foreground">{label}</dt>
               </div>
-            }
-          />
+            ))}
+          </dl>
+        </header>
 
-          <DashboardStats />
-
-          <section id="appraisals" className="scroll-mt-6">
-            <SectionSpacing gap="default">
-              <SectionHeader
-                title="Submission activity"
-                description="Review and manage the latest appraisal submissions across faculties and programs."
-              />
-              <AppraisalList />
-            </SectionSpacing>
-          </section>
-        </SectionSpacing>
+        <DocketDashboard data={docket} />
       </div>
     </MainLayout>
   );

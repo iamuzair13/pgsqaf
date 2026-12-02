@@ -9,6 +9,7 @@ import {
   saveSubmission,
   startSubmission,
   type AnswerPayload,
+  type CriterionEvalPayload,
 } from "./api"
 
 const KEYS = {
@@ -40,8 +41,15 @@ export function useStartSubmission() {
 export function useSaveSubmission(id: number) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: ({ action, answers }: { action: "save" | "submit"; answers: AnswerPayload[] }) =>
-      saveSubmission(id, action, answers),
+    mutationFn: ({
+      action,
+      answers,
+      criteria_evals,
+    }: {
+      action: "save" | "submit"
+      answers: AnswerPayload[]
+      criteria_evals?: CriterionEvalPayload[]
+    }) => saveSubmission(id, action, answers, criteria_evals ?? []),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: KEYS.submission(id) })
       qc.invalidateQueries({ queryKey: KEYS.profile })

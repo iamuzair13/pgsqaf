@@ -35,6 +35,7 @@ interface Indicator {
   question: string
   weight: string
   requireAttachment: boolean
+  responseType: "YES_NO" | "NUMERIC" | "TEXT"
 }
 
 interface RubricRow {
@@ -95,7 +96,7 @@ export const DESCRIPTORS = ["Outstanding", "Excellent", "Good", "Average", "Poor
 
 export const uid = () => Math.random().toString(36).slice(2, 9)
 
-const newIndicator = (): Indicator => ({ id: uid(), question: "", weight: "", requireAttachment: false })
+const newIndicator = (): Indicator => ({ id: uid(), question: "", weight: "", requireAttachment: false, responseType: "TEXT" })
 
 const newRubricRow = (): RubricRow => ({ id: uid(), score: "", descriptor: "", performanceStandard: "" })
 
@@ -210,7 +211,7 @@ function StepDetails({ header, setH, errors }: {
                   "flex flex-col px-3 py-2 rounded-lg border text-left transition-all duration-150 flex-1",
                   header.status === opt.value
                     ? "border-primary bg-primary/8"
-                    : "border-border hover:bg-muted/40"
+                    : "border-ledger hover:bg-muted/40"
                 )}
               >
                 <span className={cn("text-xs font-semibold", header.status === opt.value ? "text-primary" : "text-foreground")}>{opt.label}</span>
@@ -246,10 +247,10 @@ export function CriteriaIndicatorCard({ criteria, index, onUpdate, onRemove, can
   return (
     <motion.div layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.2 }}
-      className="rounded-xl border border-border/60 bg-card overflow-hidden"
+      className="rounded-xl border border-ledger/60 bg-card overflow-hidden"
     >
       {/* Card header */}
-      <div className="flex items-center gap-3 px-4 py-3 bg-muted/20 border-b border-border/50 cursor-pointer"
+      <div className="flex items-center gap-3 px-4 py-3 bg-muted/20 border-b border-ledger/50 cursor-pointer"
         onClick={() => set({ collapsed: !criteria.collapsed })}>
         <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center text-[0.625rem] font-bold text-primary shrink-0">
           {index + 1}
@@ -305,8 +306,9 @@ export function CriteriaIndicatorCard({ criteria, index, onUpdate, onRemove, can
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="grid grid-cols-[1fr_88px_150px_32px] gap-2 px-1">
+                  <div className="grid grid-cols-[1fr_112px_88px_150px_32px] gap-2 px-1">
                     <span className="text-[0.625rem] font-semibold uppercase tracking-widest text-muted-foreground/60">Question</span>
+                    <span className="text-[0.625rem] font-semibold uppercase tracking-widest text-muted-foreground/60">Response</span>
                     <span className="text-[0.625rem] font-semibold uppercase tracking-widest text-muted-foreground/60 text-right">Weight %</span>
                     <span className="text-[0.625rem] font-semibold uppercase tracking-widest text-muted-foreground/60">Attachment</span>
                     <span />
@@ -316,9 +318,16 @@ export function CriteriaIndicatorCard({ criteria, index, onUpdate, onRemove, can
                     {criteria.indicators.map((ind, ii) => (
                       <motion.div key={ind.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
-                        className="grid grid-cols-[1fr_88px_150px_32px] gap-2 items-center">
+                        className="grid grid-cols-[1fr_112px_88px_150px_32px] gap-2 items-center">
                         <Input placeholder={`Question ${ii + 1}`} value={ind.question}
                           onChange={e => setInd(ind.id, { question: e.target.value })} />
+                        <select value={ind.responseType}
+                          onChange={e => setInd(ind.id, { responseType: e.target.value as Indicator["responseType"] })}
+                          className="h-9 w-full rounded-md border border-ledger bg-background px-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30">
+                          <option value="YES_NO">Yes / No</option>
+                          <option value="NUMERIC">Numeric</option>
+                          <option value="TEXT">Text</option>
+                        </select>
                         <Input type="text" readOnly placeholder="—"
                           value={ind.weight ? `${ind.weight}%` : ""}
                           className="tabular-nums text-right bg-muted/40 text-muted-foreground cursor-default" />
@@ -326,7 +335,7 @@ export function CriteriaIndicatorCard({ criteria, index, onUpdate, onRemove, can
                           <button type="button" role="checkbox" aria-checked={ind.requireAttachment}
                             onClick={() => setInd(ind.id, { requireAttachment: !ind.requireAttachment })}
                             className={cn("w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
-                              ind.requireAttachment ? "bg-primary border-primary" : "border-border hover:border-primary/50")}>
+                              ind.requireAttachment ? "bg-primary border-primary" : "border-ledger hover:border-primary/50")}>
                             {ind.requireAttachment && <Check size={10} strokeWidth={3} className="text-primary-foreground" />}
                           </button>
                           <span className="text-xs text-muted-foreground">Require attachment</span>
@@ -363,11 +372,11 @@ export function CriteriaIndicatorCard({ criteria, index, onUpdate, onRemove, can
                   <span className="text-xs text-muted-foreground">— scoring levels for this criteria</span>
                 </div>
 
-                <div className="rounded-lg border border-border/60 overflow-hidden">
-                  <div className="grid grid-cols-[72px_152px_1fr_32px] border-b border-border/50 bg-muted/30">
+                <div className="rounded-lg border border-ledger/60 overflow-hidden">
+                  <div className="grid grid-cols-[72px_152px_1fr_32px] border-b border-ledger/50 bg-muted/30">
                     {["Score", "Descriptor", "Performance Standard", ""].map((h, i) => (
                       <div key={i} className={cn("px-3 py-2 text-[0.625rem] font-semibold uppercase tracking-widest text-muted-foreground",
-                        i > 0 && "border-l border-border/40")}>{h}</div>
+                        i > 0 && "border-l border-ledger/40")}>{h}</div>
                     ))}
                   </div>
 
@@ -375,25 +384,25 @@ export function CriteriaIndicatorCard({ criteria, index, onUpdate, onRemove, can
                     {criteria.rubrics.map((row, ri) => (
                       <motion.div key={row.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                         exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.15 }}
-                        className={cn("grid grid-cols-[72px_152px_1fr_32px]", ri > 0 && "border-t border-border/40")}>
+                        className={cn("grid grid-cols-[72px_152px_1fr_32px]", ri > 0 && "border-t border-ledger/40")}>
                         <div className="px-2 py-1.5">
                           <input type="number" min={0} placeholder="5" value={row.score}
                             onChange={e => setRub(row.id, { score: e.target.value })}
-                            className="w-full h-8 px-2 text-sm text-center tabular-nums rounded border border-transparent bg-transparent focus:border-border focus:bg-background focus:outline-none focus:ring-1 focus:ring-ring/30 transition-all" />
+                            className="w-full h-8 px-2 text-sm text-center tabular-nums rounded border border-transparent bg-transparent focus:border-ledger focus:bg-background focus:outline-none focus:ring-1 focus:ring-ring/30 transition-all" />
                         </div>
-                        <div className="px-2 py-1.5 border-l border-border/30">
+                        <div className="px-2 py-1.5 border-l border-ledger/30">
                           <select value={row.descriptor} onChange={e => setRub(row.id, { descriptor: e.target.value })}
-                            className="w-full h-8 px-2 text-sm rounded border border-transparent bg-transparent focus:border-border focus:bg-background focus:outline-none focus:ring-1 focus:ring-ring/30 transition-all appearance-none cursor-pointer text-foreground">
+                            className="w-full h-8 px-2 text-sm rounded border border-transparent bg-transparent focus:border-ledger focus:bg-background focus:outline-none focus:ring-1 focus:ring-ring/30 transition-all appearance-none cursor-pointer text-foreground">
                             <option value="" disabled>Select…</option>
                             {DESCRIPTORS.map(d => <option key={d} value={d}>{d}</option>)}
                           </select>
                         </div>
-                        <div className="px-2 py-1.5 border-l border-border/30">
+                        <div className="px-2 py-1.5 border-l border-ledger/30">
                           <input type="text" placeholder="Describe expected performance…" value={row.performanceStandard}
                             onChange={e => setRub(row.id, { performanceStandard: e.target.value })}
-                            className="w-full h-8 px-2 text-sm rounded border border-transparent bg-transparent focus:border-border focus:bg-background focus:outline-none focus:ring-1 focus:ring-ring/30 transition-all" />
+                            className="w-full h-8 px-2 text-sm rounded border border-transparent bg-transparent focus:border-ledger focus:bg-background focus:outline-none focus:ring-1 focus:ring-ring/30 transition-all" />
                         </div>
-                        <div className="flex items-center justify-center px-1 py-1.5 border-l border-border/30">
+                        <div className="flex items-center justify-center px-1 py-1.5 border-l border-ledger/30">
                           <button type="button" disabled={criteria.rubrics.length === 1}
                             onClick={() => set({ rubrics: criteria.rubrics.filter(r => r.id !== row.id) })}
                             className="w-6 h-6 flex items-center justify-center rounded text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors disabled:opacity-30 disabled:pointer-events-none">
@@ -425,7 +434,7 @@ export function CriteriaIndicatorCard({ criteria, index, onUpdate, onRemove, can
                     {criteria.evidence.map((ev, ei) => (
                       <motion.div key={ev.id} initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0 }} transition={{ duration: 0.15 }}
-                        className="rounded-lg border border-border/40 p-3 space-y-2">
+                        className="rounded-lg border border-ledger/40 p-3 space-y-2">
                         <div className="grid grid-cols-[1fr_2fr_32px] gap-2 items-start">
                           <Input placeholder={`Evidence title ${ei + 1}`} value={ev.title}
                             onChange={e => setEv(ev.id, { title: e.target.value })} />
@@ -441,7 +450,7 @@ export function CriteriaIndicatorCard({ criteria, index, onUpdate, onRemove, can
                           <button type="button" role="checkbox" aria-checked={ev.requireAttachment}
                             onClick={() => setEv(ev.id, { requireAttachment: !ev.requireAttachment })}
                             className={cn("w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
-                              ev.requireAttachment ? "bg-primary border-primary" : "border-border hover:border-primary/50")}>
+                              ev.requireAttachment ? "bg-primary border-primary" : "border-ledger hover:border-primary/50")}>
                             {ev.requireAttachment && <Check size={10} strokeWidth={3} className="text-primary-foreground" />}
                           </button>
                           <span className="text-xs text-muted-foreground">Require attachment — end user must upload a document</span>
@@ -484,7 +493,7 @@ export function CriteriaIndicatorCard({ criteria, index, onUpdate, onRemove, can
                     <label className="text-[0.6875rem] font-semibold uppercase tracking-widest text-muted-foreground">
                       Weighted Score <span className="font-normal normal-case tracking-normal text-muted-foreground/60">(auto)</span>
                     </label>
-                    <div className={cn("h-9 px-3 rounded-lg border border-border/50 bg-muted/30 flex items-center text-sm font-bold tabular-nums",
+                    <div className={cn("h-9 px-3 rounded-lg border border-ledger/50 bg-muted/30 flex items-center text-sm font-bold tabular-nums",
                       ws === "—" ? "text-muted-foreground" : "text-foreground")}>
                       {ws}
                       {ws !== "—" && (
@@ -524,7 +533,7 @@ function StepCriteria({ criterias, setCriterias }: {
       </AnimatePresence>
 
       <button type="button" onClick={add}
-        className="w-full flex items-center justify-center gap-2 h-10 rounded-xl border-2 border-dashed border-border/60 text-muted-foreground text-sm font-medium hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all duration-200">
+        className="w-full flex items-center justify-center gap-2 h-10 rounded-xl border-2 border-dashed border-ledger/60 text-muted-foreground text-sm font-medium hover:border-primary/40 hover:text-primary hover:bg-primary/5 transition-all duration-200">
         <Plus size={14} strokeWidth={2} /> Add criteria
       </button>
     </div>
@@ -616,7 +625,7 @@ function StepAssignment({ assignment, setAssignment }: {
                 "flex flex-col px-4 py-3 rounded-xl border text-left transition-all duration-150",
                 assignment.scope === opt.value
                   ? "border-primary bg-primary/8"
-                  : "border-border hover:bg-muted/40"
+                  : "border-ledger hover:bg-muted/40"
               )}
             >
               <span className={cn("text-sm font-semibold",
@@ -631,7 +640,7 @@ function StepAssignment({ assignment, setAssignment }: {
 
       {/* Organization scope — no selection needed */}
       {assignment.scope === "ORGANIZATION" && (
-        <div className="rounded-lg border border-border/60 bg-muted/20 px-4 py-6 text-center">
+        <div className="rounded-lg border border-ledger/60 bg-muted/20 px-4 py-6 text-center">
           <Building2 size={24} className="text-muted-foreground mx-auto mb-2" />
           <p className="text-sm font-medium text-foreground">This framework will be assigned to the entire organization</p>
           <p className="text-xs text-muted-foreground mt-1">All faculties, departments, and programs will have access.</p>
@@ -660,11 +669,11 @@ function StepAssignment({ assignment, setAssignment }: {
                     onClick={() => setAssignment(prev => ({ ...prev, facultyIds: toggleId(prev.facultyIds, f.id) }))}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-all duration-150 text-left",
-                      checked ? "border-primary bg-primary/8" : "border-border hover:bg-muted/40"
+                      checked ? "border-primary bg-primary/8" : "border-ledger hover:bg-muted/40"
                     )}
                   >
                     <div className={cn("w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
-                      checked ? "bg-primary border-primary" : "border-border")}>
+                      checked ? "bg-primary border-primary" : "border-ledger")}>
                       {checked && <Check size={10} strokeWidth={3} className="text-primary-foreground" />}
                     </div>
                     <div className="min-w-0">
@@ -702,11 +711,11 @@ function StepAssignment({ assignment, setAssignment }: {
                     onClick={() => setAssignment(prev => ({ ...prev, departmentIds: toggleId(prev.departmentIds, d.id) }))}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-all duration-150 text-left",
-                      checked ? "border-primary bg-primary/8" : "border-border hover:bg-muted/40"
+                      checked ? "border-primary bg-primary/8" : "border-ledger hover:bg-muted/40"
                     )}
                   >
                     <div className={cn("w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
-                      checked ? "bg-primary border-primary" : "border-border")}>
+                      checked ? "bg-primary border-primary" : "border-ledger")}>
                       {checked && <Check size={10} strokeWidth={3} className="text-primary-foreground" />}
                     </div>
                     <div className="min-w-0">
@@ -744,11 +753,11 @@ function StepAssignment({ assignment, setAssignment }: {
                     onClick={() => setAssignment(prev => ({ ...prev, programIds: toggleId(prev.programIds, p.id) }))}
                     className={cn(
                       "flex items-center gap-3 px-3 py-2.5 rounded-lg border transition-all duration-150 text-left",
-                      checked ? "border-primary bg-primary/8" : "border-border hover:bg-muted/40"
+                      checked ? "border-primary bg-primary/8" : "border-ledger hover:bg-muted/40"
                     )}
                   >
                     <div className={cn("w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors",
-                      checked ? "bg-primary border-primary" : "border-border")}>
+                      checked ? "bg-primary border-primary" : "border-ledger")}>
                       {checked && <Check size={10} strokeWidth={3} className="text-primary-foreground" />}
                     </div>
                     <div className="min-w-0">
@@ -765,7 +774,7 @@ function StepAssignment({ assignment, setAssignment }: {
 
       {/* Summary */}
       {assignment.scope !== "ORGANIZATION" && (
-        <div className="rounded-lg border border-border/60 bg-muted/20 px-4 py-3">
+        <div className="rounded-lg border border-ledger/60 bg-muted/20 px-4 py-3">
           <p className="text-xs font-semibold text-foreground mb-2">Selected Summary</p>
           {assignment.scope === "FACULTY" && (
             selectedFacultyNames.length > 0 ? (
@@ -953,7 +962,7 @@ export function FrameworkCreator() {
       <StepBar current={step} completed={completed} />
 
       {/* Step content */}
-      <div className="rounded-xl border border-border/60 bg-card p-6 min-h-[400px]">
+      <div className="rounded-xl border border-ledger/60 bg-card p-6 min-h-[400px]">
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
@@ -963,7 +972,7 @@ export function FrameworkCreator() {
             transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
           >
             {/* Step heading */}
-            <div className="mb-6 pb-4 border-b border-border/50">
+            <div className="mb-6 pb-4 border-b border-ledger/50">
               <p className="text-[0.6875rem] font-semibold uppercase tracking-widest text-primary mb-1">
                 Step {step} of {STEPS.length}
               </p>
@@ -989,7 +998,7 @@ export function FrameworkCreator() {
       </div>
 
       {/* Navigation bar */}
-      <div className="flex items-center justify-between mt-5 pt-5 border-t border-border/60">
+      <div className="flex items-center justify-between mt-5 pt-5 border-t border-ledger/60">
         <Button type="button" variant="ghost"
           onClick={step === 1 ? () => router.back() : goBack}
           disabled={submitting}>

@@ -46,6 +46,7 @@ function parseCriteria(raw: Record<string, unknown>): CriteriaDetailData {
       question: String(i.question ?? ""),
       weight: Number(i.weight ?? 0),
       require_attachment: Boolean(i.require_attachment),
+      response_type: (i.response_type ?? "TEXT") as Indicator["response_type"],
       display_order: Number(i.display_order ?? 0),
     })),
     rubrics: ((raw.rubrics as Record<string, unknown>[]) ?? []).map((r) => ({
@@ -147,7 +148,7 @@ export function CriteriaDetailView({ frameworkId, criteriaId }: CriteriaDetailVi
           <Badge variant="secondary">{criteria.domain}</Badge>
           <span className="text-xs text-muted-foreground">#{criteria.display_order}</span>
         </div>
-        <h1 className="text-xl font-semibold text-foreground mb-1">{criteria.title}</h1>
+        <h1 className="register-title text-3xl leading-tight mb-1">{criteria.title}</h1>
         <p className="text-sm text-muted-foreground max-w-2xl">{criteria.measure}</p>
         <Button
           variant="outline" size="sm" className="mt-3"
@@ -167,7 +168,7 @@ export function CriteriaDetailView({ frameworkId, criteriaId }: CriteriaDetailVi
 
       {/* Tabs */}
       <Tabs defaultValue="indicators" className="flex flex-col gap-6">
-        <TabsList variant="line" className="flex-row items-start h-auto justify-start w-full border-b border-border rounded-none pb-0 shrink-0">
+        <TabsList variant="line" className="flex-row items-start h-auto justify-start w-full border-b border-ledger rounded-none pb-0 shrink-0">
           <TabsTrigger value="indicators" className="w-full justify-start px-0 py-3 border-b border-transparent data-[selected]:border-primary data-[selected]:text-foreground">Indicators <span className="ml-1 text-xs tabular-nums text-muted-foreground">{criteria.indicators.length}</span></TabsTrigger>
           <TabsTrigger value="rubrics" className="w-full justify-start px-0 py-3 border-b border-transparent data-[selected]:border-primary data-[selected]:text-foreground">Rubrics <span className="ml-1 text-xs tabular-nums text-muted-foreground">{criteria.rubrics.length}</span></TabsTrigger>
           <TabsTrigger value="evidence" className="w-full justify-start px-0 py-3 border-b border-transparent data-[selected]:border-primary data-[selected]:text-foreground">Evidence <span className="ml-1 text-xs tabular-nums text-muted-foreground">{criteria.evidence.length}</span></TabsTrigger>
@@ -207,7 +208,7 @@ function IndicatorsTab({ indicators, eachWeight }: { indicators: Indicator[]; ea
   return (
     <ol className="space-y-1">
       {indicators.map((ind, idx) => (
-        <li key={ind.id} className="flex items-start gap-3 py-4 border-b border-border last:border-0">
+        <li key={ind.id} className="flex items-start gap-3 py-4 border-b border-ledger last:border-0">
           <span className="text-xs tabular-nums shrink-0 w-5 text-right mt-1 text-muted-foreground">{idx + 1}</span>
           <div className="flex-1 min-w-0 space-y-1.5">
             <p className="text-sm text-foreground">{ind.question}</p>
@@ -243,10 +244,10 @@ function RubricsTab({ rubrics }: { rubrics: Rubric[] }) {
       {rubrics.map((rubric, idx) => (
         <li
           key={rubric.id}
-          className={cn("flex items-start gap-4 py-4", idx < rubrics.length - 1 && "border-b border-border")}
+          className={cn("flex items-start gap-4 py-4", idx < rubrics.length - 1 && "border-b border-ledger")}
         >
           <div className="shrink-0 w-8 text-center">
-            <p className="text-xl font-semibold tabular-nums text-foreground">{rubric.score}</p>
+            <p className="register-title text-2xl tabular-nums text-stamp">{rubric.score}</p>
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-medium text-foreground mb-1">{rubric.descriptor_name}</p>
@@ -309,16 +310,16 @@ function QuantificationTab({ quant }: { quant: CriteriaQuantification | null }) 
     <Card className="max-w-sm">
       <CardContent className="p-6 space-y-4">
         <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Assigned Score</p>
-          <p className="text-2xl font-semibold tabular-nums text-foreground">{quant.assigned_score}</p>
+          <p className="text-xs text-muted-foreground">Assigned score</p>
+          <p className="register-title text-2xl tabular-nums">{quant.assigned_score}</p>
         </div>
         <div className="space-y-1">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Weight Factor</p>
-          <p className="text-2xl font-semibold tabular-nums text-foreground">{quant.weight_factor.toFixed(3)}</p>
+          <p className="text-xs text-muted-foreground">Weight factor</p>
+          <p className="register-title text-2xl tabular-nums">{quant.weight_factor.toFixed(3)}</p>
         </div>
-        <div className="pt-2 border-t border-border space-y-1">
-          <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Weighted Score</p>
-          <p className="text-2xl font-semibold tabular-nums text-primary">{quant.weighted_score.toFixed(3)}</p>
+        <div className="pt-2 border-t border-ledger space-y-1">
+          <p className="text-xs text-muted-foreground">Weighted score</p>
+          <p className="register-title text-2xl tabular-nums text-stamp">{quant.weighted_score.toFixed(3)}</p>
         </div>
       </CardContent>
     </Card>

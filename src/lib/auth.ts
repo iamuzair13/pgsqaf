@@ -6,6 +6,79 @@ import { query } from "@/lib/db";
 import { fetchSapEmployee } from "@/lib/sap";
 import type { UserRole } from "@/types";
 
+/**
+ * Employee/faculty sign-in resolution, shared by the Google provider and
+ * the dev-test provider.
+ *
+ * The internal `users` table is authoritative for access and role (RBAC):
+ * an existing row decides whether sign-in is allowed (`status`) and which
+ * role the session gets — a promoted reviewer keeps HOD/FACULTY_DEAN/
+ * SUPER_ADMIN across sign-ins.
+ *
+ * SAP is enrichment, not a gate: when the email exists in empinfoSet it
+ * supplies the display name (and emp id), but a miss no longer rejects
+ * the sign-in. Unknown emails are provisioned as FACULTY — the base
+ * applicant role. Whenever SAP resolves we persist a snapshot of the
+ * register fields on the users row so /profile can still show the
+ * university record if a later lookup misses or SAP is down.
+ */
+async function resolveEmployeeUser(email: string, fallbackName: string | null) {
+  const employee = await fetchSapEmployee(email);
+  const name = employee?.name ?? fallbackName ?? email;
+
+  const existing = await query<{
+    id: number;
+    name: string;
+    role: UserRole;
+    status: boolean;
+  }>("SELECT id, name, role, status FROM users WHERE email = $1 LIMIT 1", [
+    email,
+  ]);
+
+  const row = existing[0];
+  if (row) {
+    if (!row.status) return null; // deactivated — RBAC denies access
+    if (employee) {
+      await query(
+        `UPDATE users SET
+           sap_emp_no = $1, sap_designation = $2, sap_department = $3,
+           sap_faculty = $4, sap_campus = $5, sap_mobile = $6,
+           sap_employment_status = $7, sap_synced_at = NOW()
+         WHERE id = $8`,
+        [
+          employee.empId, employee.designation, employee.department,
+          employee.faculty, employee.campus, employee.mobile,
+          employee.employmentStatus,
+          row.id,
+        ]
+      );
+    }
+    return { dbId: row.id, role: row.role, name, employee };
+  }
+
+  // Not in the internal DB — provision as a normal user (FACULTY).
+  // ON CONFLICT covers a concurrent first sign-in of the same email.
+  await query(
+    `INSERT INTO users (
+       name, email, role, status,
+       sap_emp_no, sap_designation, sap_department,
+       sap_faculty, sap_campus, sap_mobile, sap_employment_status,
+       sap_synced_at
+     )
+     VALUES ($1, $2, 'FACULTY', TRUE, $3, $4, $5, $6, $7, $8, $9, $10)
+     ON CONFLICT (email) DO NOTHING`,
+    [
+      name, email,
+      employee?.empId ?? null,
+      employee?.designation ?? null, employee?.department ?? null,
+      employee?.faculty ?? null, employee?.campus ?? null,
+      employee?.mobile ?? null, employee?.employmentStatus ?? null,
+      employee ? new Date() : null,
+    ]
+  );
+  return { dbId: null, role: "FACULTY" as UserRole, name, employee };
+}
+
 export const { handlers, signIn, signOut, auth } = NextAuth({
   providers: [
     Credentials({
@@ -35,6 +108,8 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         const user = rows[0];
         if (!user || !user.status) return null;
+        // SSO-provisioned rows (FACULTY) have no password — credentials fail.
+        if (!user.password) return null;
 
         const valid = await bcrypt.compare(password, user.password);
         if (!valid) return null;
@@ -58,14 +133,16 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         const email = String(credentials?.email ?? "").trim().toLowerCase();
         if (!email || !email.includes("@")) return null;
 
-        const employee = await fetchSapEmployee(email);
-        if (!employee) return null;
+        const resolved = await resolveEmployeeUser(email, null);
+        if (!resolved) return null;
 
         return {
-          id: employee.empId ?? email,
-          name: employee.name,
+          id:
+            resolved.employee?.empId ??
+            (resolved.dbId ? String(resolved.dbId) : email),
+          name: resolved.name,
           email,
-          role: "FACULTY" as UserRole,
+          role: resolved.role,
         };
       },
     }),
@@ -79,19 +156,17 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   callbacks: {
     async signIn({ user, account }) {
       if (account?.provider === "google") {
-        const email = user.email;
+        const email = user.email?.toLowerCase();
         if (!email) return false;
 
-        // The Google identity alone isn't enough — the email must exist in
-        // SAP empinfoSet (case-insensitive retries handled inside).
-        const employee = await fetchSapEmployee(email);
-        if (!employee) return false;
-
-        user.name = employee.name;
         // Normalize to lowercase so submissions key on a canonical erp_id
         // regardless of Google account display casing.
-        user.email = email.toLowerCase();
-        (user as { role?: string }).role = "FACULTY";
+        const resolved = await resolveEmployeeUser(email, user.name ?? null);
+        if (!resolved) return false;
+
+        user.name = resolved.name;
+        user.email = email;
+        (user as { role?: string }).role = resolved.role;
 
         return true;
       }

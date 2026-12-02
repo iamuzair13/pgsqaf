@@ -44,7 +44,7 @@ export function RubricLadder({ rubrics, selectedRubricId, onSelect, disabled }: 
               "disabled:cursor-default",
               selected
                 ? "border-transparent"
-                : "border-border hover:border-foreground/20 hover:bg-muted/40"
+                : "border-ledger hover:border-foreground/20 hover:bg-muted/40"
             )}
             style={
               selected

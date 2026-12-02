@@ -14,11 +14,14 @@ import {
   PanelLeftOpen,
   GraduationCap,
   UserCircle,
+  ClipboardCheck,
+  Inbox,
   X,
   Moon,
   Sun,
   LogOut,
 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { signOutAction } from "@/app/actions/auth";
@@ -27,7 +30,19 @@ import { signOutAction } from "@/app/actions/auth";
 /*  Nav config                                                        */
 /* ------------------------------------------------------------------ */
 
-const adminNavGroups = [
+interface NavItem {
+  label: string
+  href: string
+  icon: React.ComponentType<{ size?: number | string; strokeWidth?: number | string; className?: string }>
+  badge?: number
+}
+
+interface NavGroup {
+  label: string
+  items: NavItem[]
+}
+
+const adminNavGroups: NavGroup[] = [
   {
     label: "Overview",
     items: [{ label: "Dashboard", href: "/", icon: LayoutDashboard }],
@@ -36,12 +51,13 @@ const adminNavGroups = [
     label: "Management",
     items: [
       { label: "Frameworks", href: "/frameworks", icon: BookOpen },
+      { label: "Submissions", href: "/submissions", icon: Inbox },
       { label: "My Applications", href: "/profile", icon: UserCircle },
     ],
   },
 ];
 
-const superAdminNavGroups = [
+const superAdminNavGroups: NavGroup[] = [
   ...adminNavGroups,
   {
     label: "System",
@@ -49,13 +65,28 @@ const superAdminNavGroups = [
   },
 ];
 
-// Faculty-only nav: just their applications
-const facultyNavGroups = [
+// Faculty-only nav: applications (+ Reviews when they hold an assignment)
+const facultyNavGroups: NavGroup[] = [
   {
     label: "Account",
-    items: [{ label: "My Applications", href: "/profile", icon: UserCircle }],
+    items: [
+      { label: "My Applications", href: "/profile", icon: UserCircle },
+      { label: "Reviews", href: "/reviews", icon: ClipboardCheck },
+    ],
   },
 ];
+
+/** Pending decisions for the signed-in reviewer — feeds the sidebar badge. */
+async function fetchReviewBadge(): Promise<number | null> {
+  try {
+    const res = await fetch("/api/reviews/summary", { cache: "no-store" })
+    if (!res.ok) return null
+    const data = (await res.json()) as { total?: number }
+    return typeof data.total === "number" ? data.total : 0
+  } catch {
+    return null
+  }
+}
 
 const ICON_SIZE = 18;
 const BUTTON_ICON_SIZE = 16;
@@ -150,18 +181,47 @@ function NavItems({ open, onItemClick }: { open: boolean; onItemClick?: () => vo
   const { data: session, status } = useSession();
   const role = (session?.user as { role?: string } | undefined)?.role;
 
+  // Pending-decision badge — meaningful for any signed-in user who holds
+  // an active reviewer assignment; a 403 simply hides the Reviews item.
+  const badge = useQuery({
+    queryKey: ["reviews", "sidebar-badge"],
+    queryFn: fetchReviewBadge,
+    enabled: status === "authenticated",
+    refetchInterval: 60_000,
+  });
+
   // While session is loading — or the role is unknown — render no items.
   // Never fall through to admin nav for an unrecognized role.
-  const groups =
+  let groups: NavGroup[] =
     status === "loading"
       ? []
-      : role === "FACULTY"
+      : role === "FACULTY" || role === "HOD" || role === "FACULTY_DEAN"
         ? facultyNavGroups
         : role === "SUPER_ADMIN"
           ? superAdminNavGroups
-          : role === "ADMIN"
-            ? adminNavGroups
-            : [];
+          : [];
+
+  if (role === "FACULTY" || role === "HOD" || role === "FACULTY_DEAN") {
+    const pending = badge.data
+    groups = groups.map((g) => ({
+      ...g,
+      items: g.items
+        .map((item) =>
+          item.href === "/reviews" ? { ...item, badge: pending ?? 0 } : item
+        )
+        // No active assignments → summary 403s → drop the Reviews item.
+        .filter((item) => item.href !== "/reviews" || pending !== null),
+    }))
+  } else if (role && badge.data !== null && badge.data !== undefined) {
+    // Admin holding an active reviewer assignment gets the inbox too.
+    groups = [
+      ...groups,
+      {
+        label: "Reviews",
+        items: [{ label: "Reviews", href: "/reviews", icon: ClipboardCheck, badge: badge.data }],
+      },
+    ]
+  }
 
   return (
     <nav aria-label="Main navigation" className="flex-1 space-y-1 overflow-y-auto px-2 py-3">
@@ -188,7 +248,7 @@ function NavItems({ open, onItemClick }: { open: boolean; onItemClick?: () => vo
           </AnimatePresence>
 
           <div className={cn("space-y-0.5", open && "mt-1")}>
-            {group.items.map(({ label, href, icon: Icon }) => {
+            {group.items.map(({ label, href, icon: Icon, badge }) => {
               const active = pathname === href || (href !== "/" && pathname.startsWith(href));
 
               return (
@@ -222,12 +282,17 @@ function NavItems({ open, onItemClick }: { open: boolean; onItemClick?: () => vo
                     />
                   )}
 
-                  <Icon
-                    size={ICON_SIZE}
-                    strokeWidth={active ? 2.2 : 1.8}
-                    className="relative z-10 shrink-0"
-                    aria-hidden="true"
-                  />
+                  <span className="relative z-10 shrink-0">
+                    <Icon
+                      size={ICON_SIZE}
+                      strokeWidth={active ? 2.2 : 1.8}
+                      className="relative z-10"
+                      aria-hidden="true"
+                    />
+                    {!open && badge !== undefined && badge > 0 && (
+                      <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-accent" />
+                    )}
+                  </span>
 
                   <AnimatePresence initial={false}>
                     {open && (
@@ -242,6 +307,12 @@ function NavItems({ open, onItemClick }: { open: boolean; onItemClick?: () => vo
                       </motion.span>
                     )}
                   </AnimatePresence>
+
+                  {open && badge !== undefined && badge > 0 && (
+                    <span className="relative z-10 ml-auto rounded-full bg-accent/15 px-1.5 py-0.5 text-[0.625rem] font-semibold tabular-nums text-accent">
+                      {badge > 99 ? "99+" : badge}
+                    </span>
+                  )}
 
                   {/* Tooltip only makes sense when the rail is collapsed */}
                   {!open && <RailTooltip label={label} />}
@@ -324,7 +395,7 @@ function SidebarFooter({ compact }: { compact: boolean }) {
               <>
                 <p className="truncate text-xs font-semibold leading-none text-white">{userName}</p>
                 <p className="mt-0.5 truncate text-[0.6875rem] leading-none text-white/60">
-                  {userRole === "SUPER_ADMIN" ? "Super Admin" : userRole === "ADMIN" ? "Admin" : userRole === "FACULTY" ? "Faculty" : "Signed in"}
+                  {userRole === "SUPER_ADMIN" ? "Head PGSR" : userRole === "HOD" ? "Head of Department" : userRole === "FACULTY_DEAN" ? "Faculty Dean" : userRole === "FACULTY" ? "Faculty" : "Signed in"}
                   {userEmail ? ` · ${userEmail}` : ""}
                 </p>
               </>

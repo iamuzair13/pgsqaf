@@ -127,7 +127,7 @@ export function FrameworkForm({ initialData, mode }: FrameworkFormProps) {
                 "flex flex-col gap-1 p-4 rounded-lg cursor-pointer border transition-colors",
                 selectedStatus === opt.value
                   ? "border-primary bg-primary/5"
-                  : "border-border bg-card hover:bg-muted/50"
+                  : "border-ledger bg-card hover:bg-muted/50"
               )}
             >
               <input

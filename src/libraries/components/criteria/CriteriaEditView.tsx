@@ -24,7 +24,7 @@ interface Props {
 /* DB bundle → the creator card's Criteria shape */
 function toDraft(raw: {
   title?: unknown; domain?: unknown; measure?: unknown; total_weight?: unknown;
-  indicators?: { question?: unknown; weight?: unknown; require_attachment?: unknown }[];
+  indicators?: { question?: unknown; weight?: unknown; require_attachment?: unknown; response_type?: unknown }[];
   rubrics?: { score?: unknown; descriptor_name?: unknown; performance_standard?: unknown }[];
   evidence?: { title?: unknown; description?: unknown; require_attachment?: unknown }[];
   quantification?: { assigned_score?: unknown; weight_factor?: unknown } | null;
@@ -40,6 +40,7 @@ function toDraft(raw: {
       question: String(i.question ?? ""),
       weight: String(i.weight ?? ""),
       requireAttachment: Boolean(i.require_attachment),
+      responseType: (i.response_type ?? "TEXT") as "YES_NO" | "NUMERIC" | "TEXT",
     })),
     rubrics: (raw.rubrics ?? []).map((r) => ({
       id: uid(),
@@ -129,6 +130,7 @@ export function CriteriaEditView({ frameworkId, criteriaId }: Props) {
               question: i.question,
               weight: i.weight,
               requireAttachment: i.requireAttachment,
+              responseType: i.responseType,
             })),
             rubrics: draft.rubrics.map((r) => ({
               score: r.score,
@@ -203,7 +205,7 @@ export function CriteriaEditView({ frameworkId, criteriaId }: Props) {
       )}
 
       {!loading && draft && (
-        <div className="flex justify-end border-t border-border pt-4">
+        <div className="flex justify-end border-t border-ledger pt-4">
           <Button onClick={() => void handleSave()} disabled={saving}>
             <Save size={14} className="mr-1.5" />
             {saving ? "Saving…" : isNew ? "Add criteria" : "Save changes"}

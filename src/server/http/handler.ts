@@ -3,8 +3,10 @@ import { ZodError } from "zod"
 import type { Session } from "next-auth"
 import { auth } from "@/lib/auth"
 import type { UserRole } from "@/types"
-import { AppError, ForbiddenError, UnauthorizedError } from "./errors"
+import { AppError, ForbiddenError, NotReviewerError, UnauthorizedError } from "./errors"
 import { fail } from "./response"
+import { listActiveByEmail } from "@/server/repos/reviewers.repo"
+import type { ReviewerAssignment } from "@/server/workflow/stages"
 
 export interface RouteContext<P = Record<string, string>> {
   req: NextRequest
@@ -16,6 +18,12 @@ export interface MemberContext<P = Record<string, string>>
   extends RouteContext<P> {
   /** The signed-in person's email — their SAP-verified identity. */
   email: string
+}
+
+export interface ReviewerContext<P = Record<string, string>>
+  extends MemberContext<P> {
+  /** The caller's reviewer roles (users rows) — loaded fresh every request. */
+  assignments: ReviewerAssignment[]
 }
 
 type RouteParams = { params: Promise<Record<string, string>> }
@@ -85,12 +93,12 @@ export function withRoles<P = Record<string, string>>(
   }, handler)
 }
 
-/** SUPER_ADMIN or ADMIN. */
+/** SUPER_ADMIN only — administration belongs to the Head PGSR. */
 export function withAdmin<P = Record<string, string>>(
   tag: string,
   handler: Handler<RouteContext<P>>
 ) {
-  return withRoles<P>(tag, ["SUPER_ADMIN", "ADMIN"], handler)
+  return withRoles<P>(tag, ["SUPER_ADMIN"], handler)
 }
 
 /** SUPER_ADMIN only. */
@@ -117,6 +125,37 @@ export function withMember<P = Record<string, string>>(
       return { error: toResponse(new ForbiddenError("No identity on this session")) }
     }
     return { ctx: { req, params, session, email: session.user.email } }
+  }, handler)
+}
+
+/**
+ * A member who holds at least one ACTIVE reviewer assignment (§12.3).
+ * Assignments come from the DB on every request — never the JWT — so a
+ * revoked HOD loses access immediately, not at token expiry.
+ */
+export function withReviewer<P = Record<string, string>>(
+  tag: string,
+  handler: Handler<ReviewerContext<P>>
+) {
+  return wrap<P, ReviewerContext<P>>(tag, async (req, params: P) => {
+    const session = await auth()
+    if (!session?.user) return { error: toResponse(new UnauthorizedError()) }
+    if (!session.user.email) {
+      return { error: toResponse(new ForbiddenError("No identity on this session")) }
+    }
+    const email = session.user.email.toLowerCase()
+    const rows = await listActiveByEmail(email)
+    if (!rows.length) {
+      return { error: toResponse(new NotReviewerError()) }
+    }
+    const assignments: ReviewerAssignment[] = rows.map((a) => ({
+      email: a.email,
+      role: a.role,
+      facultyId: a.faculty_id,
+      departmentId: a.department_id,
+      active: a.active,
+    }))
+    return { ctx: { req, params, session, email, assignments } }
   }, handler)
 }
 

@@ -16,7 +16,7 @@ const FRAMEWORK = {
   title: "Postgraduate Studies Quality Appraisal Framework (PGSQAF)",
   description:
     "A comprehensive multi-criterion framework for evaluating postgraduate education quality, covering research output, program efficiency, supervision effectiveness, innovation, and research governance. Maximum score = 100. Performance classification: 90-100 Outstanding, 80-89 Excellent, 70-79 Very Good, 60-69 Good, 50-59 Satisfactory, <50 Needs Improvement.",
-  version: "1.0",
+  version: "2.0",
   status: "PUBLISHED",
 };
 
@@ -27,19 +27,19 @@ const CRITERIAS = [
     measure: "Assesses volume, quality, and academic visibility of student research",
     weight: 25,
     indicators: [
-      "Publications per student (last 2 years before submission)",
-      "Proportion in Q1-Q2 journals",
-      "Citations per publication",
-      "Conference papers/proceedings",
-      "Books/book chapters/reports",
-      "Journal impact metrics (IF, quartile)",
+      { q: "Publications per student (last 2 years before submission)", type: "NUMERIC" },
+      { q: "Proportion in Q1-Q2 journals (%)", type: "NUMERIC" },
+      { q: "Citations per publication", type: "NUMERIC" },
+      { q: "Conference papers/proceedings", type: "NUMERIC" },
+      { q: "Books/book chapters/reports", type: "NUMERIC" },
+      { q: "Journal impact metrics (IF, quartile)", type: "TEXT" },
     ],
     rubrics: [
       { score: 5, descriptor: "Outstanding", standard: ">=3 Q1/Q2 papers; >=5 citations/publication" },
       { score: 4, descriptor: "Excellent", standard: "2 Q1/Q2 papers; >=4 citations" },
-      { score: 3, descriptor: "Very Good", standard: "1 Q1/Q2 paper; >=3 citations" },
-      { score: 2, descriptor: "Good", standard: "1 indexed paper; moderate visibility" },
-      { score: 1, descriptor: "Satisfactory", standard: "Review paper or Q3/Q4 publication" },
+      { score: 3, descriptor: "Good", standard: "1 Q1/Q2 paper; >=3 citations" },
+      { score: 2, descriptor: "Average", standard: "1 indexed paper; moderate visibility" },
+      { score: 1, descriptor: "Poor", standard: "Review paper or Q3/Q4 publication" },
     ],
     evidence: [
       { title: "Published articles and conference proceedings", desc: "Copies of published journal articles and conference papers", attach: true },
@@ -56,17 +56,17 @@ const CRITERIAS = [
     measure: "Assesses completion rates and operational efficiency",
     weight: 25,
     indicators: [
-      "PhD completion <=4 years (%)",
-      "MPhil completion rate (%)",
-      "Thesis evaluation time (months)",
-      "Attrition rate (%)",
+      { q: "PhD completion <=4 years (%)", type: "NUMERIC" },
+      { q: "MPhil completion rate (%)", type: "NUMERIC" },
+      { q: "Thesis evaluation time (months)", type: "NUMERIC" },
+      { q: "Attrition rate (%)", type: "NUMERIC" },
     ],
     rubrics: [
       { score: 5, descriptor: "Outstanding", standard: ">=40% completion within time; low attrition" },
       { score: 4, descriptor: "Excellent", standard: "41-50% completion within 4 years" },
-      { score: 3, descriptor: "Very Good", standard: "51-60% completion within 5 years" },
-      { score: 2, descriptor: "Good", standard: "61-70% completion within 6 years" },
-      { score: 1, descriptor: "Satisfactory", standard: "71-100% completion; delays within 7 years" },
+      { score: 3, descriptor: "Good", standard: "51-60% completion within 5 years" },
+      { score: 2, descriptor: "Average", standard: "61-70% completion within 6 years" },
+      { score: 1, descriptor: "Poor", standard: "71-100% completion; delays within 7 years" },
     ],
     evidence: [
       { title: "Graduation statistics", desc: "Annual graduation and completion rate data", attach: false },
@@ -82,17 +82,17 @@ const CRITERIAS = [
     measure: "Assesses the effectiveness and consistency of supervision",
     weight: 20,
     indicators: [
-      "Meetings per month",
-      "Joint publications with students",
-      "Student satisfaction (%)",
-      "Completion success rate (%)",
+      { q: "Meetings per month", type: "NUMERIC" },
+      { q: "Joint publications with students", type: "NUMERIC" },
+      { q: "Student satisfaction (%)", type: "NUMERIC" },
+      { q: "Completion success rate (%)", type: "NUMERIC" },
     ],
     rubrics: [
-      { score: 4, descriptor: "Outstanding", standard: "Monthly meetings; strong collaboration; high satisfaction" },
-      { score: 3, descriptor: "Excellent", standard: "Regular meetings; consistent support" },
-      { score: 2, descriptor: "Good", standard: "Regular meetings, infrequent support" },
-      { score: 1, descriptor: "Satisfactory", standard: "Infrequent meetings" },
-      { score: 0, descriptor: "Unsatisfactory", standard: "No meeting" },
+      { score: 5, descriptor: "Outstanding", standard: "Monthly meetings; strong collaboration; high satisfaction" },
+      { score: 4, descriptor: "Excellent", standard: "Regular meetings; consistent support" },
+      { score: 3, descriptor: "Good", standard: "Regular meetings, infrequent support" },
+      { score: 2, descriptor: "Average", standard: "Infrequent meetings" },
+      { score: 1, descriptor: "Unsatisfactory", standard: "No meeting" },
     ],
     evidence: [
       { title: "Meeting logs", desc: "Records of supervisor-student meetings including dates and topics", attach: true },
@@ -108,18 +108,18 @@ const CRITERIAS = [
     measure: "Assesses the application of research beyond academia",
     weight: 18,
     indicators: [
-      "Patents/IP filings (number)",
-      "Industry-funded projects (amount/number)",
-      "Policy contributions (citations/use)",
-      "Technology transfer outputs",
-      "Community-based projects",
+      { q: "Patents/IP filings (number)", type: "NUMERIC" },
+      { q: "Industry-funded projects (amount/number)", type: "NUMERIC" },
+      { q: "Policy contributions (citations/use)", type: "NUMERIC" },
+      { q: "Technology transfer outputs", type: "NUMERIC" },
+      { q: "Community-based projects", type: "NUMERIC" },
     ],
     rubrics: [
       { score: 5, descriptor: "Outstanding", standard: "Patents/commercialization; strong industry linkage" },
       { score: 4, descriptor: "Excellent", standard: "Industry/policy engagement" },
-      { score: 3, descriptor: "Very Good", standard: "Applied research outputs" },
-      { score: 2, descriptor: "Good", standard: "Partial engagement" },
-      { score: 1, descriptor: "Satisfactory", standard: "Limited contribution" },
+      { score: 3, descriptor: "Good", standard: "Applied research outputs" },
+      { score: 2, descriptor: "Average", standard: "Partial engagement" },
+      { score: 1, descriptor: "Poor", standard: "Limited contribution" },
     ],
     evidence: [
       { title: "Patent submission evidence", desc: "Patent application filings and IP registration documents", attach: true },
@@ -135,17 +135,17 @@ const CRITERIAS = [
     measure: "Assesses regulatory compliance and administrative efficiency",
     weight: 12,
     indicators: [
-      "Plagiarism compliance (%)",
-      "Ethics approvals (timeliness)",
-      "Digital tracking system availability",
-      "Approval timelines (days)",
+      { q: "Plagiarism compliance (%)", type: "NUMERIC" },
+      { q: "Ethics approval turnaround (days)", type: "NUMERIC" },
+      { q: "Digital tracking system available?", type: "YES_NO" },
+      { q: "Approval timelines (days)", type: "NUMERIC" },
     ],
     rubrics: [
-      { score: 4, descriptor: "Outstanding", standard: "Fully efficient system; rapid approvals" },
-      { score: 3, descriptor: "Excellent", standard: "Efficient system; minor delays" },
-      { score: 2, descriptor: "Good", standard: "Moderate efficiency" },
-      { score: 1, descriptor: "Satisfactory", standard: "Frequent delays" },
-      { score: 0, descriptor: "Unsatisfactory", standard: "Weak governance" },
+      { score: 5, descriptor: "Outstanding", standard: "Fully efficient system; rapid approvals" },
+      { score: 4, descriptor: "Excellent", standard: "Efficient system; minor delays" },
+      { score: 3, descriptor: "Good", standard: "Moderate efficiency" },
+      { score: 2, descriptor: "Average", standard: "Frequent delays" },
+      { score: 1, descriptor: "Unsatisfactory", standard: "Weak governance" },
     ],
     evidence: [
       { title: "Plagiarism reports", desc: "Turnitin or similar plagiarism check reports", attach: true },
@@ -186,12 +186,14 @@ async function main() {
       const criteriaId = cRes.rows[0].id;
       console.log(`  Criterion ${ci + 1}: ${c.title} (ID: ${criteriaId})`);
 
-      // 3. Insert indicators
+      // 3. Insert indicators — typed responses (TYPED eval model: no
+      //    per-indicator attachments; evidence is criterion-level)
       for (let ii = 0; ii < c.indicators.length; ii++) {
+        const ind = c.indicators[ii];
         await client.query(
-          `INSERT INTO indicators (criteria_id, question, weight, require_attachment, display_order)
-           VALUES ($1, $2, $3, $4, $5)`,
-          [criteriaId, c.indicators[ii], eachWeight, false, ii]
+          `INSERT INTO indicators (criteria_id, question, weight, require_attachment, response_type, display_order)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [criteriaId, ind.q, eachWeight, false, ind.type, ii]
         );
       }
       console.log(`    ${c.indicators.length} indicators inserted`);
@@ -236,7 +238,7 @@ async function main() {
 
     await client.query("COMMIT");
     console.log("\nFramework created successfully!");
-    console.log(`View at: http://localhost:3001/frameworks/${frameworkId}`);
+    console.log(`View at: http://localhost:3000/frameworks/${frameworkId}`);
   } catch (err) {
     await client.query("ROLLBACK");
     console.error("Failed:", err.message);

@@ -13,7 +13,7 @@ export default function NewFrameworkPage() {
             <ChevronLeft size={14} aria-hidden="true" />
             Frameworks
           </Button>
-          <h1 className="text-xl font-semibold text-foreground">New Framework</h1>
+          <h1 className="register-title text-3xl leading-tight">New framework</h1>
           <p className="text-sm text-muted-foreground mt-1">
             Define the framework, its criteria, indicators, rubrics, and quantification.
           </p>

@@ -11,6 +11,7 @@ import type {
   SubmissionDetail,
   SubmissionSummary,
 } from "@/types"
+import type { ReviewerRole, ReviewStage } from "@/types/workflow"
 
 export interface AssignedFramework {
   id: number
@@ -25,7 +26,11 @@ export interface AssignedFramework {
 export interface ProfileData {
   /** null when the signed-in user has no SAP employee record (pure admin). */
   profile: EmpProfile | null
+  /** The internal users row — role, status, since-when. */
+  account: { role: string; status: boolean; created_at: string } | null
   submissions: SubmissionSummary[]
+  /** Non-empty when the user holds an active reviewer assignment (§12.4). */
+  reviewer_roles: ReviewerRole[]
 }
 
 export interface StartSubmissionResult {
@@ -35,15 +40,32 @@ export interface StartSubmissionResult {
 
 export interface SaveResult {
   success: boolean
-  status: "DRAFT" | "SUBMITTED"
+  status: "DRAFT" | "RETURNED" | "IN_REVIEW"
+  current_stage?: ReviewStage | null
   progress: number
   total_score: number | null
 }
 
 export type AnswerPayload = Pick<
   SubmissionAnswer,
-  "indicator_id" | "rubric_id" | "response" | "attachment_name" | "attachment_type" | "attachment_data"
+  | "indicator_id"
+  | "rubric_id"
+  | "response"
+  | "answer_bool"
+  | "answer_number"
+  | "attachment_name"
+  | "attachment_type"
+  | "attachment_data"
 >
+
+export interface CriterionEvalPayload {
+  criteria_id: number
+  rubric_id: number | null
+  evidence_flag: boolean | null
+  evidence_name: string | null
+  evidence_type: string | null
+  evidence_data: string | null
+}
 
 export function fetchProfile() {
   return apiClient<ProfileData>("/api/profile")
@@ -66,11 +88,16 @@ export function startSubmission(frameworkId: number) {
   })
 }
 
-export function saveSubmission(id: number, action: "save" | "submit", answers: AnswerPayload[]) {
+export function saveSubmission(
+  id: number,
+  action: "save" | "submit",
+  answers: AnswerPayload[],
+  criteria_evals: CriterionEvalPayload[] = []
+) {
   return apiClient<SaveResult>(`/api/submissions/${id}`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action, answers }),
+    body: JSON.stringify({ action, answers, criteria_evals }),
   })
 }
 

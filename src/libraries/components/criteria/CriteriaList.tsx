@@ -86,7 +86,7 @@ export function CriteriaList({ frameworkId, loading = false, linkTo = "view" }: 
             <li key={criteria.id}>
               <Link
                 href={`/frameworks/${frameworkId}/criteria/${criteria.id}${linkTo === "edit" ? "/edit" : ""}`}
-                className="group block p-4 rounded-lg border border-border bg-card transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-offset-1"
+                className="group block p-4 rounded-lg border border-ledger bg-card transition-colors hover:border-primary/40 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-offset-1"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex-1 min-w-0 space-y-1.5">

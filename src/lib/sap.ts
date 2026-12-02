@@ -135,8 +135,12 @@ async function fetchRaw(setName: string, emailVariant: string): Promise<FetchRes
 
   if (!response.ok) {
     const body = await response.text().catch(() => "")
+    // SAP sends two different 404 messages: an unknown entity-SET name
+    // returns "Resource not found for URI segment", while a missing KEY on a
+    // valid set returns "Resource not found for segment '<entity>'". Only
+    // the first means the set casing is wrong — the second is a plain miss.
     const setMissing =
-      response.status === 404 && body.includes("Resource not found for segment")
+      response.status === 404 && body.includes("URI segment")
     console.error("[SAP] emp lookup failed", {
       id: hashId(emailVariant),
       set: setName,

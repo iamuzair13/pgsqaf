@@ -72,6 +72,84 @@ export function missingIndicators(criteria: SubmissionCriteria[], answers: Draft
   )
 }
 
+/* ------------------------------------------------------------------ */
+/*  TYPED evaluation model — per-type validity + criterion completion  */
+/* ------------------------------------------------------------------ */
+
+/** Does a draft answer satisfy its indicator's configured response_type?
+ *  Mirrors the server rule (submissions.service.typedAnswered). */
+export function typedAnswered(
+  indicator: { response_type?: string },
+  a?: SubmissionAnswer | null
+): boolean {
+  if (!a) return false
+  switch (indicator.response_type) {
+    case "YES_NO":
+      return a.answer_bool !== null && a.answer_bool !== undefined
+    case "NUMERIC":
+      return a.answer_number !== null && a.answer_number !== undefined
+    default: // TEXT
+      return !!a.response && a.response.trim().length > 0
+  }
+}
+
+export interface EvalDraft {
+  rubric_id: number | null
+  evidence_flag: boolean | null
+  evidence_name: string | null
+  evidence_type: string | null
+  evidence_data: string | null
+}
+
+export type EvalDrafts = Record<number, EvalDraft>
+
+export function emptyEval(): EvalDraft {
+  return {
+    rubric_id: null,
+    evidence_flag: null,
+    evidence_name: null,
+    evidence_type: null,
+    evidence_data: null,
+  }
+}
+
+/** Is a criterion's eval complete? Manual grade picked + evidence decided.
+ *  Upload itself is optional even when evidence_flag is true. */
+export function evalComplete(e: EvalDraft | null | undefined): boolean {
+  return !!e && e.rubric_id !== null && e.evidence_flag !== null
+}
+
+/**
+ * TYPED completion check: every indicator needs a valid typed response and
+ * every criterion needs a complete eval (grade + evidence Yes/No).
+ */
+export function missingTyped(
+  criteria: SubmissionCriteria[],
+  answers: DraftAnswers,
+  evals: EvalDrafts
+): { indicatorIds: Set<number>; criteriaIds: Set<number>; count: number } {
+  const indicatorIds = new Set<number>()
+  const criteriaIds = new Set<number>()
+  for (const c of criteria) {
+    for (const i of c.indicators) {
+      if (!typedAnswered(i, answers[i.id])) indicatorIds.add(i.id)
+    }
+    if (!evalComplete(evals[c.id])) criteriaIds.add(c.id)
+  }
+  return { indicatorIds, criteriaIds, count: indicatorIds.size + criteriaIds.size }
+}
+
+/** Human-readable value of a typed answer (review step + result view). */
+export function typedAnswerLabel(
+  a?: { response?: string | null; answer_bool?: boolean | null; answer_number?: number | null } | null
+): string {
+  if (!a) return "—"
+  if (a.answer_bool !== null && a.answer_bool !== undefined) return a.answer_bool ? "Yes" : "No"
+  if (a.answer_number !== null && a.answer_number !== undefined) return String(a.answer_number)
+  if (a.response?.trim()) return a.response
+  return "—"
+}
+
 /* ------------------------------ level colors ----------------------------- */
 
 const LEVEL_VAR: Record<string, string> = {

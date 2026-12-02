@@ -38,13 +38,13 @@ export function listDepartments(facultyId?: number) {
                       d.created_at, d.updated_at,
                       (SELECT COUNT(*) FROM programs p WHERE p.department_id = d.id)::int AS program_count
                FROM departments d
-               JOIN faculties f ON f.id = d.faculty_id`
+               LEFT JOIN faculties f ON f.id = d.faculty_id`
   const where = facultyId ? ` WHERE d.faculty_id = $1` : ""
   return query<Department>(sql + where + ` ORDER BY d.name ASC`, facultyId ? [facultyId] : [])
 }
 
 export function createDepartment(input: {
-  faculty_id: number
+  faculty_id?: number
   name: string
   code: string
   head?: string
@@ -54,7 +54,7 @@ export function createDepartment(input: {
     `INSERT INTO departments (faculty_id, name, code, head, description)
      VALUES ($1, $2, $3, $4, $5)
      RETURNING id, faculty_id, name, code, head, description, status, created_at, updated_at`,
-    [input.faculty_id, input.name, input.code, input.head ?? null, input.description ?? null]
+    [input.faculty_id ?? null, input.name, input.code, input.head ?? null, input.description ?? null]
   )
 }
 
@@ -67,7 +67,7 @@ export function listPrograms(departmentId?: number) {
                       p.description, p.status, p.created_at, p.updated_at
                FROM programs p
                JOIN departments d ON d.id = p.department_id
-               JOIN faculties f ON f.id = d.faculty_id`
+               LEFT JOIN faculties f ON f.id = d.faculty_id`
   const where = departmentId ? ` WHERE p.department_id = $1` : ""
   return query<Program>(sql + where + ` ORDER BY p.name ASC`, departmentId ? [departmentId] : [])
 }

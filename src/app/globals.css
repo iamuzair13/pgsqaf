@@ -57,6 +57,14 @@
   --lvl-poor:        hsl(22 80% 50%);
   --lvl-unsatisfactory: hsl(0 65% 46%);
 
+  /* Appraisal-ledger tokens — registrar paper, stamp ink, hairline rules */
+  --paper: #FBFBF8;
+  --ink: #0F172A;
+  --stamp: #1E3A5F;
+  --maroon: #7A1F2B;
+  --ledger: #DCDAD2;
+  --mature: #A16207;
+
   --radius: 0.75rem;
   --shadow-x: 0px;
   --shadow-y: 3px;
@@ -114,6 +122,13 @@
   --font-mono: 'Fira Code', monospace;
   --font-heading: var(--font-newsreader), Georgia, serif;
 
+  /* Dossier palette — dark surfaces keep the ledger metaphor */
+  --paper: oklch(0.1558 0.0393 15.4394);
+  --ink: oklch(0.9607 0.0154 7.4853);
+  --stamp: oklch(0.75 0.1 240);
+  --ledger: oklch(0.2094 0.0499 16.3565);
+  --mature: hsl(38 85% 60%);
+
   --success: hsl(152 55% 55%);
   --success-foreground: hsl(222 40% 12%);
   --warning: hsl(38 85% 60%);
@@ -124,6 +139,13 @@
   --lvl-average:     hsl(42 80% 60%);
   --lvl-poor:        hsl(22 80% 62%);
   --lvl-unsatisfactory: hsl(0 65% 62%);
+
+  --paper: #14171B;
+  --ink: #E8E6DF;
+  --stamp: #7FA3D9;
+  --maroon: #B35463;
+  --ledger: #2E3339;
+  --mature: #D98A5E;
 
   --radius: 0.75rem;
   --shadow-x: 0px;
@@ -169,6 +191,11 @@
   --color-lvl-average: var(--lvl-average);
   --color-lvl-poor: var(--lvl-poor);
   --color-lvl-unsatisfactory: var(--lvl-unsatisfactory);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-stamp: var(--stamp);
+  --color-ledger: var(--ledger);
+  --color-mature: var(--mature);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -189,6 +216,7 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
   --font-serif: var(--font-serif);
+  --font-heading: var(--font-heading);
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -228,6 +256,39 @@
 @layer utilities {
   .outline-ring\/50 {
     outline-color: color-mix(in srgb, var(--ring) 50%, transparent);
+  }
+
+  /* The dossier system — ledger rows & register type */
+  .ledger-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .ledger-table thead tr {
+    border-bottom: 1px solid var(--ledger);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+  .ledger-table thead th {
+    padding: 0.5rem 1rem 0.5rem 0;
+    font-weight: 500;
+  }
+  .ledger-table tbody tr {
+    border-bottom: 1px solid color-mix(in srgb, var(--ledger) 60%, transparent);
+    transition: background-color 0.15s;
+  }
+  .ledger-table tbody tr:last-child {
+    border-bottom-width: 0;
+  }
+  .ledger-table tbody td {
+    padding: 0.75rem 1rem 0.75rem 0;
+    vertical-align: top;
+  }
+
+  .register-title {
+    font-family: var(--font-newsreader), Georgia, serif;
+    color: var(--ink);
   }
 
   .animate-fade-in  { animation: fade-in 0.2s ease-out both; }

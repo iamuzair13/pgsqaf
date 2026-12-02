@@ -83,7 +83,7 @@ export function FrameworksTable({ loading: externalLoading = false }: Frameworks
           <div className="min-w-0">
             <Link
               href={`/frameworks/${row.original.id}`}
-              className="text-sm font-medium text-foreground hover:text-primary hover:underline underline-offset-4 transition-colors"
+              className="register-title text-base text-ink hover:text-primary hover:underline underline-offset-4 transition-colors"
             >
               {row.getValue("title")}
             </Link>

@@ -1,5 +1,6 @@
 export type FrameworkStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
-export type UserRole = "SUPER_ADMIN" | "ADMIN" | "FACULTY";
+/** SUPER_ADMIN is the Head PGSR desk; HOD/FACULTY_DEAN review; FACULTY submits. */
+export type UserRole = "SUPER_ADMIN" | "HOD" | "FACULTY_DEAN" | "FACULTY";
 
 export interface User {
   id: number;
@@ -7,6 +8,9 @@ export interface User {
   email: string;
   role: UserRole;
   status: boolean;
+  /** Review scope — department for HOD, faculty for FACULTY_DEAN, else null. */
+  faculty_id?: number | null;
+  department_id?: number | null;
 }
 
 export interface Framework {
@@ -33,12 +37,15 @@ export interface Criteria {
   indicators_count?: number;
 }
 
+export type IndicatorResponseType = "YES_NO" | "NUMERIC" | "TEXT";
+
 export interface Indicator {
   id: number;
   criteria_id: number;
   question: string;
   weight: number;
   require_attachment: boolean;
+  response_type: IndicatorResponseType;
   display_order: number;
 }
 
@@ -93,7 +100,7 @@ export interface Faculty {
 
 export interface Department {
   id: number;
-  faculty_id: number;
+  faculty_id: number | null;
   faculty_name?: string;
   name: string;
   code: string;
@@ -147,7 +154,8 @@ export interface FrameworkAssignment {
   created_at?: string;
 }
 
-export type SubmissionStatus = "DRAFT" | "SUBMITTED";
+import type { ReviewStage, SubmissionReview, SubmissionStatus } from "./workflow";
+export type { SubmissionStatus };
 
 export interface EmpProfile {
   erp_id: string; // faculty member's university email (the SAP identifier)
@@ -159,6 +167,7 @@ export interface EmpProfile {
   faculty: string;
   campus: string;
   mobile: string;
+  employment_status: string;
 }
 
 export interface SubmissionSummary {
@@ -167,6 +176,8 @@ export interface SubmissionSummary {
   framework_title: string;
   framework_version: string;
   status: SubmissionStatus;
+  current_stage?: ReviewStage | null;
+  review_round?: number;
   progress: number;
   total_score: number | null;
   answered_count: number;
@@ -177,10 +188,16 @@ export interface SubmissionSummary {
 }
 
 export interface SubmissionAnswer {
+  /** submission_answers.id — used for reviewer attachment downloads. */
+  answer_id?: number | null;
   indicator_id: number;
+  /** rubric_id/score are LEGACY-model fields; TYPED answers use the
+   *  response_type-matched column below instead. */
   rubric_id: number | null;
   score: number | null;
   response: string;
+  answer_bool?: boolean | null;
+  answer_number?: number | null;
   attachment_name: string | null;
   attachment_type: string | null;
   attachment_data?: string | null;
@@ -190,21 +207,47 @@ export interface SubmissionIndicator extends Indicator {
   answer: SubmissionAnswer | null;
 }
 
+/**
+ * Criterion-level evaluation (TYPED model): one manually selected rubric
+ * grade plus the Yes/No evidence toggle and optional upload.
+ * evidence_flag === false keeps the file columns retained but inactive —
+ * a flip back to true restores them.
+ */
+export interface SubmissionCriteriaEval {
+  criteria_id: number;
+  rubric_id: number | null;
+  score: number | null;
+  evidence_flag: boolean | null;
+  evidence_name: string | null;
+  evidence_type: string | null;
+  evidence_data?: string | null;
+}
+
+export type SubmissionEvalModel = "LEGACY" | "TYPED";
+
 export interface SubmissionCriteria extends Criteria {
   indicators: SubmissionIndicator[];
   rubrics: Rubric[];
+  /** Present on TYPED submissions; null on LEGACY. */
+  eval?: SubmissionCriteriaEval | null;
 }
 
 export interface SubmissionDetail extends SubmissionSummary {
   erp_id: string;
   applicant_name: string;
   applicant_email: string;
+  eval_model: SubmissionEvalModel;
   registration_no: string;
   faculty: string;
   department: string;
   program: string;
   framework_description: string;
   criteria: SubmissionCriteria[];
+  returned_at?: string | null;
+  approved_at?: string | null;
+  reviews?: SubmissionReview[];
+  latest_return_comment?: string | null;
+  latest_return_stage?: ReviewStage | null;
 }
 
 /* ------------------------------------------------------------------ */

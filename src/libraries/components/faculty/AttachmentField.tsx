@@ -45,7 +45,7 @@ export function AttachmentField({ value, required, disabled, onChange }: Attachm
 
   if (value?.name) {
     return (
-      <div className="inline-flex items-center gap-2 rounded-lg border border-border bg-muted/40 px-3 py-1.5 text-xs">
+      <div className="inline-flex items-center gap-2 rounded-lg border border-ledger bg-muted/40 px-3 py-1.5 text-xs">
         <Paperclip size={12} className="text-muted-foreground" />
         <span className="max-w-52 truncate font-medium">{value.name}</span>
         {!disabled && (
@@ -79,7 +79,7 @@ export function AttachmentField({ value, required, disabled, onChange }: Attachm
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg border border-dashed border-border px-3 py-1.5 text-xs font-medium",
+          "inline-flex items-center gap-1.5 rounded-lg border border-dashed border-ledger px-3 py-1.5 text-xs font-medium",
           "text-muted-foreground hover:border-foreground/30 hover:text-foreground transition-colors",
           "disabled:cursor-default disabled:opacity-50",
           required && "border-warning/60 text-warning"

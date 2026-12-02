@@ -25,7 +25,12 @@ export async function middleware(req: NextRequest) {
 
   // Fail closed: a valid token must carry a known role.
   // (An older token signed before roles existed, or a malformed one, gets no access.)
-  if (role !== "FACULTY" && role !== "ADMIN" && role !== "SUPER_ADMIN") {
+  if (
+    role !== "FACULTY" &&
+    role !== "HOD" &&
+    role !== "FACULTY_DEAN" &&
+    role !== "SUPER_ADMIN"
+  ) {
     const signInUrl = new URL("/sign-in", req.url)
     return NextResponse.redirect(signInUrl)
   }

@@ -21,8 +21,10 @@ export const POST = withSuperAdmin(TAG, async ({ req }) => {
   const rows = await createUser({
     name: input.name.trim(),
     email,
-    passwordHash: await bcrypt.hash(input.password, 10),
+    passwordHash: input.password ? await bcrypt.hash(input.password, 10) : null,
     role: input.role,
+    faculty_id: input.faculty_id ?? null,
+    department_id: input.department_id ?? null,
   })
   return created(rows[0])
 })

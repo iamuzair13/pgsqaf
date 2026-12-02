@@ -7,7 +7,7 @@
 -- -----------------------------------------------------------------------------
 -- ENUM TYPES
 -- -----------------------------------------------------------------------------
-CREATE TYPE user_role        AS ENUM ('SUPER_ADMIN', 'ADMIN');
+CREATE TYPE user_role        AS ENUM ('SUPER_ADMIN', 'HOD', 'FACULTY_DEAN', 'FACULTY');
 CREATE TYPE framework_status AS ENUM ('DRAFT', 'PUBLISHED', 'ARCHIVED');
 
 -- -----------------------------------------------------------------------------
@@ -28,8 +28,13 @@ CREATE TABLE users (
     id          BIGSERIAL       PRIMARY KEY,
     name        VARCHAR(255)    NOT NULL,
     email       VARCHAR(255)    NOT NULL UNIQUE,
-    password    VARCHAR(255)    NOT NULL,
-    role        user_role       NOT NULL DEFAULT 'ADMIN',
+    password    VARCHAR(255)    NULL,                       -- NULL for SSO-provisioned faculty
+    role        user_role       NOT NULL DEFAULT 'FACULTY',
+    -- review scope (FKs added by migration 0010, after faculties/departments exist):
+    --   faculty_id    INT REFERENCES faculties(id)    ON DELETE SET NULL
+    --   department_id INT REFERENCES departments(id)  ON DELETE SET NULL
+    faculty_id  INT             NULL,
+    department_id INT           NULL,
     status      BOOLEAN         NOT NULL DEFAULT TRUE,
     created_at  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at  TIMESTAMP       NOT NULL DEFAULT CURRENT_TIMESTAMP

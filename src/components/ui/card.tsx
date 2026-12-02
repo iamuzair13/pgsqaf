@@ -61,11 +61,11 @@ function Tabs({
 
   const variantStyles = {
     default: {
-      container: "bg-muted/50 border border-border/50 rounded-lg p-1",
+      container: "bg-muted/50 border border-ledger/50 rounded-lg p-1",
       tab: "relative rounded-md px-3 font-medium transition-colors duration-200",
       active: "text-foreground",
       inactive: "text-muted-foreground hover:text-foreground hover:bg-muted/60",
-      indicator: "absolute inset-0 rounded-md bg-background shadow-sm border border-border/40",
+      indicator: "absolute inset-0 rounded-md bg-background shadow-sm border border-ledger/40",
     },
     pills: {
       container: "gap-1",
@@ -75,7 +75,7 @@ function Tabs({
       indicator: "absolute inset-0 rounded-full bg-primary",
     },
     underline: {
-      container: "border-b border-border/40 gap-0",
+      container: "border-b border-ledger/40 gap-0",
       tab: "relative px-4 font-medium transition-colors duration-200 rounded-t-md",
       active: "text-foreground",
       inactive: "text-muted-foreground hover:text-foreground hover:bg-muted/30",
@@ -84,8 +84,8 @@ function Tabs({
     cards: {
       container: "gap-2",
       tab: "relative rounded-lg border border-transparent px-4 font-medium transition-all duration-200",
-      active: "text-foreground border-border/60 bg-surface-elevated shadow-sm",
-      inactive: "text-muted-foreground hover:text-foreground hover:border-border/30 hover:bg-muted/30",
+      active: "text-foreground border-ledger/60 bg-surface-elevated shadow-sm",
+      inactive: "text-muted-foreground hover:text-foreground hover:border-ledger/30 hover:bg-muted/30",
       indicator: null,
     },
   }
@@ -264,8 +264,8 @@ function TabStats({
               ease: [0.4, 0, 0.2, 1],
             }}
             className={cn(
-              "group relative flex flex-col gap-2 rounded-xl border border-border/40 bg-surface-elevated p-5",
-              "hover:border-border/60 hover:shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all duration-200"
+              "group relative flex flex-col gap-2 rounded-xl border border-ledger/40 bg-surface-elevated p-5",
+              "hover:border-ledger/60 hover:shadow-[0_2px_8px_rgba(0,0,0,0.03)] transition-all duration-200"
             )}
           >
             <div className="flex items-center justify-between">
@@ -321,7 +321,7 @@ function TabChart({
   const areaD = `${pathD} L 100 100 L 0 100 Z`
 
   return (
-    <div className={cn("relative h-32 w-full rounded-xl border border-border/40 bg-surface-elevated p-4", className)}>
+    <div className={cn("relative h-32 w-full rounded-xl border border-ledger/40 bg-surface-elevated p-4", className)}>
       <svg
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
@@ -409,7 +409,7 @@ function Card({
         size === "sm" ? "gap-3" : "gap-4",
         "shadow-none",
         hover && "hover:shadow-[0_4px_12px_rgba(0,0,0,0.04),0_1px_3px_rgba(0,0,0,0.02)]",
-        "border border-border/60",
+        "border border-ledger/60",
         "text-sm text-foreground",
         className
       )}
@@ -432,7 +432,7 @@ function CardHeader({
       data-slot="card-header"
       className={cn(
         "flex flex-col gap-1 px-5",
-        divider && "border-b border-border/40 pb-4",
+        divider && "border-b border-ledger/40 pb-4",
         className
       )}
       {...props}
@@ -510,7 +510,7 @@ function CardFooter({
       data-slot="card-footer"
       className={cn(
         "flex items-center gap-3 px-5",
-        divider ? "border-t border-border/40 pt-4" : "pt-0",
+        divider ? "border-t border-ledger/40 pt-4" : "pt-0",
         className
       )}
       {...props}

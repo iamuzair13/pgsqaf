@@ -41,6 +41,29 @@ const config: Config = {
           DEFAULT: "var(--destructive)",
           foreground: "var(--destructive-foreground)",
         },
+        // Dossier palette — paper, stamp ink, ledger hairlines
+        paper: "var(--paper)",
+        ink: "var(--ink)",
+        stamp: "var(--stamp)",
+        maroon: "var(--maroon)",
+        ledger: "var(--ledger)",
+        mature: "var(--mature)",
+        success: {
+          DEFAULT: "var(--success)",
+          foreground: "var(--success-foreground)",
+        },
+        warning: {
+          DEFAULT: "var(--warning)",
+          foreground: "var(--warning-foreground)",
+        },
+        lvl: {
+          outstanding: "var(--lvl-outstanding)",
+          excellent: "var(--lvl-excellent)",
+          good: "var(--lvl-good)",
+          average: "var(--lvl-average)",
+          poor: "var(--lvl-poor)",
+          unsatisfactory: "var(--lvl-unsatisfactory)",
+        },
         border: "var(--border)",
         input: "var(--input)",
         ring: "var(--ring)",
@@ -69,6 +92,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
+        heading: ["var(--font-newsreader)", "Georgia", "serif"],
       },
       keyframes: {
         "fade-in": {
